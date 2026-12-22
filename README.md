@@ -13,6 +13,16 @@ O navegador seleciona uma voz feminina brasileira compatível. Se ela não estiv
 ## Fontes e limitações
 
 - Os painéis públicos de SRAG, UBS e alto custo são consultados sob demanda. As respostas exibem datas e indicam falhas. A ausência de saldo positivo na lista de UBS não comprova desabastecimento.
-- O portal de emergências aparece em um mapa incorporado. A leitura de seus dados pela assistente exige a extensão.
+- Emergências tenta consultar a SES-DF e identifica a cópia histórica quando o acesso falha. O mapa oficial continua acessível. A extensão tem permissões específicas para consultar os painéis.
 - A regulação usa o catálogo do MPDFT e uma cópia de 15 totais históricos de 23/11/2026 na página. A extensão consulta a fonte por procedimento. As contagens representam solicitações.
 - A interpretação é por palavras-chave. Verifique os filtros e a posição divulgada pelo órgão antes de usar os dados. Não há acesso a sistemas internos do governo.
+
+## Painéis da versão 10.2
+
+Escolha um painel ou faça uma pergunta. O modo Ampliar dá mais espaço ao gráfico. Os filtros reorganizam o resultado carregado. Ouvir resposta repete a resposta original da LEONA.AI. Para renovar a consulta, refaça a pergunta.
+
+- Emergências compara pacientes em espera por hospital ou especialidade. Clique nas barras para alternar o detalhamento.
+- SRAG apresenta notificações por classificação e idade. Regiões são comparadas por incidência a cada 100 mil habitantes.
+- Estoque UBS compara produtos por local ou locais por produto. Ao selecionar uma apresentação, consulte o saldo por local.
+- Alto custo separa faltas, faltas simultâneas e programados sem estoque. Clique na farmácia para abrir os medicamentos.
+- Ouvidoria usa uma amostra fictícia de seis regiões. Aumento e queda mostram diferenças absolutas entre as duas semanas. O destaque mostra o volume da segunda semana.
