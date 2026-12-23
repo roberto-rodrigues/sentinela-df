@@ -353,7 +353,7 @@ function inventory(text,detect=false){
  const s=cleanMed(text),tokens=s.split(' ');
  const units=places.map((p,i)=>s.includes(norm(p))?i:-1).filter(i=>i>=0);
  const known=tokens.some(w=>names.has(w)||meds.some(m=>norm(m[1])===w));
- const follow=previousMed&&!/reclam|ouvidoria|manifestac|fila|transporte|iluminacao|buraco|coleta|lixo|saude|assunto/.test(s)&&/^(e |em |na |no |quais|onde|so |apenas|nas |[0-9])/.test(s);
+ const follow=previousMed&&!outroTema.test(s)&&!/reclam|ouvidoria|manifestac|fila|transporte|iluminacao|buraco|coleta|lixo|saude|assunto/.test(s)&&/^(e |em |na |no |quais|onde|so |apenas|nas |[0-9])/.test(s);
  if(!known&&!follow&&!/medicamento|remedio|farmacia|estoque|alto custo|infosaude|abastecimento|\bceaf\b/.test(s))return null;
  if(detect)return true;
  const err=(summary,id)=>({summary,id,items:[]});
@@ -599,9 +599,18 @@ function parse9(text){
  if(/adultos|adulta/.test(s))words.push('adult');
  return {group,words,code}
 }
+// Assuntos que encerram o painel anterior em vez de continuar a consulta.
+const outroTema=/noticia|imprensa|jorna(l|is)\b|\bmidia|educacao|escola|seguranca|crime|violencia|\bpolicia|emprego|chuva|orcamento|transporte|onibus|\bmetro\b|\btransito\b(?! (de|intestinal|colonico|esofagico))|iluminacao|\bpostes?\b|\bluz\b|buraco|asfalto|pavimenta|\blixo|\bobras?\b/;
+// Depois de uma fila, só continua na Regulação se a pergunta citar um procedimento do catálogo ou não trouxer assunto novo.
+function queueFollow(s){
+ if(last8?.n!==3||outroTema.test(s)||/ouvidoria|hospital|medicamento/.test(s))return false;
+ const places=regions.map(cleanMed).join(' ').split(' ');
+ const words=parse9(s).words.filter(w=>!places.includes(w)).map(w=>w.length>7?w.slice(0,6):w);
+ return !words.length||catalog9.flat().some(p=>{const name=' '+cleanMed(p.codigo+' '+p.descricao);return words.every(w=>name.includes(' '+w))})
+}
 function queueIntent(text){
  const s=cleanMed(text);
- return !/ubs|estoque|emergencia|srag|alto custo|reclamac/.test(s)&&(/regulacao|sisreg|mpdft|fila|cirurg|consulta(s)? (em|de|para)|exames?|mamografia|colonoscopia|cardiologia|catarata/.test(s)||last8?.n===3&&!/ouvidoria|transporte|hospital|medicamento|iluminacao/.test(s))
+ return !/ubs|estoque|emergencia|srag|alto custo|reclamac/.test(s)&&(/regulacao|sisreg|mpdft|fila|cirurg|consulta(s)? (em|de|para)|exames?|mamografia|colonoscopia|cardiologia|catarata/.test(s)||queueFollow(s))
 }
 function choices9(catalog,group,words){
  return catalog.flatMap((list,i)=>group===-1||group===i?list.map(p=>({...p,i})):[]).filter(p=>words.every(w=>cleanMed(p.codigo+' '+p.descricao).includes(w))).sort((a,b)=>Number(Object.hasOwn(baseTotals,key9(b)))-Number(Object.hasOwn(baseTotals,key9(a))))
@@ -922,7 +931,7 @@ function route8(s){
  if(/srag|sindrome.*(respiratoria|gripal)|influenza|covid|virus respiratorio/.test(s))return 1;
  if(/emergencia|pronto socorro|porta hospitalar|hospital|triagem|aguardando atendimento|\b(hr\w+|hmib|hsvp)\b/.test(s))return 0;
  if(/alto custo|ceaf|infosaude|ouvidoria|reclamac|transport|filas? da saude/.test(s))return -1;
- return last8&&/^(e |na |no |em |qual |quais |quant|onde |so |apenas )/.test(s)?last8.n:-1
+ return last8&&last8.n!==3&&!outroTema.test(s)&&/^(e |na |no |em |qual |quais |quant|onde |so |apenas )/.test(s)?last8.n:-1
 }
 function number8(n){
  if(n<=100)return ['liveN'+n];
